@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Para mi gran amor</title>
+    <style>
+        :root {
+            --primary-red: #ff4d6d;
+            --soft-pink: #fff0f3;
+        }
+
+        body, html {
+            margin: 0; padding: 0;
+            width: 100%; height: 100%;
+            background-color: var(--soft-pink);
+            font-family: 'Segoe UI', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* --- CONTENEDORES PRINCIPALES --- */
+        .main-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            min-height: 100vh;
+            padding: 20px;
+            box-sizing: border-box;
+            gap: 20px;
+            opacity: 0;
+            transition: opacity 1.5s ease;
+        }
+
+        @media (min-width: 992px) {
+            .main-container {
+                grid-template-columns: 40% 60%;
+                align-items: center;
+                padding: 50px;
+            }
+        }
+
+        .info-section { z-index: 10; }
+        .info-section h2 { color: var(--primary-red); }
+        .timer-display { 
+            font-size: 2.2rem; font-weight: bold; 
+            color: var(--primary-red); display: flex; gap: 10px; 
+        }
+
+        /* --- GALERÍA CON EFECTO FLOTANTE --- */
+        .photo-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            padding: 10px;
+        }
+
+        .photo-card {
+            background: white;
+            padding: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            border-radius: 4px;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+            /* Animación de flotado */
+            animation: float 4s ease-in-out infinite;
+        }
+
+        /* Variamos el retraso de la animación para que no floten todas al mismo tiempo */
+        .photo-card:nth-child(even) { animation-delay: 1s; }
+        .photo-card:nth-child(odd) { animation-delay: 0s; }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(var(--rot)); }
+            50% { transform: translateY(-10px) rotate(var(--rot)); }
+        }
+
+        .photo-card img { width: 100%; height: auto; border-radius: 2px; display: block; }
+
+        /* --- LIGHTBOX (IMAGEN GRANDE) --- */
+        #lightbox {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 200;
+            cursor: zoom-out;
+        }
+
+        #lightbox img {
+            max-width: 90%;
+            max-height: 80%;
+            border: 5px solid white;
+            border-radius: 5px;
+            animation: zoomIn 0.3s ease;
+        }
+
+        @keyframes zoomIn {
+            from { transform: scale(0.5); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        /* --- ELEMENTOS DINÁMICOS --- */
+        #heart-trigger {
+            position: absolute; top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center; cursor: pointer; z-index: 100;
+        }
+        .pulsing-heart { fill: var(--primary-red); width: 80px; animation: pulse 1.5s infinite; }
+        @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.2); } }
+        canvas { position: absolute; top: 0; left: 0; pointer-events: none; }
+
+    </style>
+</head>
+<body>
+
+    <div id="lightbox" onclick="closeLightbox()">
+        <img id="lightbox-img" src="" alt="Zoom">
+    </div>
+
+    <div id="heart-trigger" onclick="initSequence()">
+        <svg class="pulsing-heart" viewBox="0 0 24 24">
+            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+        </svg>
+        <p style="color: #ff4d6d; font-weight: bold;">pulsame para que veas lo mucho que te amo</p>
+    </div>
+
+    <canvas id="mainCanvas"></canvas>
+
+    <div class="main-container" id="mainUI">
+        <div class="info-section">
+            <h2>Para el amor de mi vida:</h2>
+            <p>Desde el momento en que te vi, supe que eras alguien especial. 
+                Cada día a tu lado es un regalo que valoro más de lo que las palabras pueden expresar.  
+                No importa lo que la vida nos depare, siempre estaré aquí para amarte y apoyarte incondicionalmente. 
+                Gracias por ser tú, por compartir tu vida conmigo y por hacerme sentir tan amado. 
+                Te amo con todo mi corazón y te amare siempre. Deseo siempre que seas mi inicio, mi medio y mi final.</p>
+            <div class="timer-container">
+                <p style="color: #666;">mi amor por ti comenzó hace...</p>
+                <div id="timer" class="timer-display"></div>
+            </div>
+        </div>
+
+        <div class="photo-grid">
+            <div class="photo-card" style="--rot: -2deg;" onclick="openLightbox(this)"><img src="foto1.jpeg"></div>
+            <div class="photo-card" style="--rot: 2deg;" onclick="openLightbox(this)"><img src="foto5.jpeg"></div>
+            <div class="photo-card" style="--rot: -3deg;" onclick="openLightbox(this)"><img src="foto3.jpeg"></div>
+            <div class="photo-card" style="--rot: 1deg;" onclick="openLightbox(this)"><img src="foto4.jpeg"></div>
+            <div class="photo-card" style="--rot: -1deg;" onclick="openLightbox(this)"><img src="foto2.jpeg"></div>
+            <div class="photo-card" style="--rot: -1deg;" onclick="openLightbox(this)"><img src="foto6.jpeg"></div>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('mainCanvas');
+        const ctx = canvas.getContext('2d');
+        const mainUI = document.getElementById('mainUI');
+        const trigger = document.getElementById('heart-trigger');
+
+        function resize() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        function initSequence() {
+            trigger.style.opacity = '0';
+            setTimeout(() => {
+                trigger.style.display = 'none';
+                startBallAnimation();
+            }, 500);
+        }
+
+        function startBallAnimation() {
+            let x = canvas.width / 2;
+            let y = canvas.height / 2;
+            let vy = 0;
+            let gravity = 0.7;
+            let bounce = 0.45;
+            let ground = canvas.height - 100;
+
+            function animate() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                vy += gravity; y += vy;
+                if (y > ground) { y = ground; vy *= -bounce; }
+                ctx.beginPath(); ctx.arc(x, y, 15, 0, Math.PI * 2);
+                ctx.fillStyle = "#ff4d6d"; ctx.fill();
+
+                if (Math.abs(vy) < 1 && y >= ground - 5) {
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                    mainUI.style.opacity = "1";
+                    startTimer();
+                } else { requestAnimationFrame(animate); }
+            }
+            animate();
+        }
+
+        // Lógica del Lightbox
+        function openLightbox(element) {
+            const imgSrc = element.querySelector('img').src;
+            document.getElementById('lightbox-img').src = imgSrc;
+            document.getElementById('lightbox').style.display = 'flex';
+        }
+
+        function closeLightbox() {
+            document.getElementById('lightbox').style.display = 'none';
+        }
+
+        function startTimer() {
+            const startDate = new Date('2025-12-07T00:00:00');
+            setInterval(() => {
+                const now = new Date();
+                const diff = now - startDate;
+                const d = Math.floor(diff / 86400000);
+                const h = Math.floor((diff / 3600000) % 24);
+                const m = Math.floor((diff / 60000) % 60);
+                const s = Math.floor((diff / 1000) % 60);
+                document.getElementById('timer').innerHTML = `<div>${d}d</div><div>${h}h</div><div>${m}m</div><div>${s}s</div>`;
+            }, 1000);
+        }
+    </script>
+</body>
+</html>
